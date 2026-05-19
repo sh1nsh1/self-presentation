@@ -3,8 +3,11 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 import aiosmtplib
+from fastapi import HTTPException
 
 from models import env
+
+logger = logging.getLogger(__name__)
 
 
 class EmailService:
@@ -50,18 +53,24 @@ class EmailService:
             from_email=self.SMTP_USER,
             to_email=email,
         )
+        try:
+            async with aiosmtplib.SMTP(
+                hostname=self.SMTP_HOST,
+                port=self.SMTP_PORT,
+                timeout=15,
+                use_tls=True,
+            ) as smtp:
+                self.logger.debug("logging in")
+                await smtp.login(self.SMTP_USER, self.SMTP_PASSWORD)
+                self.logger.debug("sending to owner")
+                await smtp.send_message(msg_to_owner)
+                self.logger.debug("sending to sender")
+                await smtp.send_message(msg_to_sender)
 
-        async with aiosmtplib.SMTP(
-            hostname=self.SMTP_HOST,
-            port=self.SMTP_PORT,
-            timeout=15,
-            use_tls=True,
-        ) as smtp:
-            self.logger.debug("logging in")
-            await smtp.login(self.SMTP_USER, self.SMTP_PASSWORD)
-            self.logger.debug("sending to owner")
-            await smtp.send_message(msg_to_owner)
-            self.logger.debug("sending to sender")
-            await smtp.send_message(msg_to_sender)
+        except aiosmtplib.SMTPException as e:
+            logger.exception("SMTP error while sending email")
+            raise HTTPException(status_code=500, detail="SMTP error")
 
-        self.logger.info(f"messages sent to {email} and {self.SMTP_USER}")
+        except Exception as e:
+            logger.exception("Unexpected error while sending email")
+            raise HTTPException(status_code=500, detail="Unexpected error")

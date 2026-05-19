@@ -1,11 +1,18 @@
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from models import Form
 from services.email_service import EmailService
 
 app = FastAPI(title="Self-Presentation API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # Vite dev server
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 logging.BASIC_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
