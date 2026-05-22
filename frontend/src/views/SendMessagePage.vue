@@ -68,7 +68,7 @@ async function submit(): Promise<void> {
 
   try {
     const res = await axios.post<{ message: string; data: FormData }>(
-      'http://127.0.0.1:8000/send_message',
+      'http://135.106.139.234:8000/send_message',
       form,
     )
     success.value = 'Message sent successfully!'

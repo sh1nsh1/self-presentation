@@ -9,7 +9,11 @@ from services.email_service import EmailService
 app = FastAPI(title="Self-Presentation API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vite dev server
+    allow_origins=[
+        "http://localhost:5173",       # dev
+        "http://135.106.139.234",      # продакшн (http)
+        "http://135.106.139.234:80",   # явно с портом
+    ],# Vite dev server
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -37,4 +41,4 @@ async def send_message(form: Form):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
